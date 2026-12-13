@@ -26,10 +26,14 @@ interface CustomerLookupRow {
 }
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
-    'lawn-care': 'Lawn Care & Maintenance',
-    'flower-beds': 'Flower Bed Installation',
-    'seasonal-cleanup': 'Seasonal Cleanup',
-    'pressure-washing': 'Pressure Washing',
+    ac_repair: 'AC Repair & Service',
+    'ac-repair': 'AC Repair & Service',
+    heating: 'Heating & Furnace',
+    installation: 'New System Installation',
+    maintenance: 'Maintenance & Tune-Up',
+    ductwork: 'Ductwork',
+    ventilation: 'Ventilation',
+    multiple: 'Multiple Services',
     other: 'Other Services',
 };
 

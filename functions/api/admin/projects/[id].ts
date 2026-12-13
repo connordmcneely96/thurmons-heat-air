@@ -11,7 +11,8 @@ const OWNER_EMAIL_FALLBACK = 'thurmonshvac@yahoo.com';
 const SITE_BASE_URL = 'https://thurmonshvac.com';
 const PORTAL_BASE_URL = `${SITE_BASE_URL}/portal`;
 const FEEDBACK_FORM_URL = `${PORTAL_BASE_URL}/feedback`;
-const GOOGLE_REVIEW_URL = 'https://g.page/r/evergrow-landscaping/review';
+// Opens Thurmon's Google Business "write a review" box (place ID from siteConfig.social.googleProfileUrl)
+const GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJVR3T254aMoYRtuI7TH0EZl8';
 const COMPLETION_DUE_DAYS = 7;
 
 type ProjectStatus = 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
@@ -24,15 +25,14 @@ const STATUS_DB_MAP: Record<ProjectStatus, string> = {
 };
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
-    lawn_care: 'Lawn Care & Maintenance',
-    'lawn-care': 'Lawn Care & Maintenance',
-    flower_beds: 'Flower Bed Installation',
-    'flower-beds': 'Flower Bed Installation',
-    seasonal_cleanup: 'Seasonal Cleanup',
-    'seasonal-cleanup': 'Seasonal Cleanup',
-    pressure_washing: 'Pressure Washing',
-    'pressure-washing': 'Pressure Washing',
-    landscaping: 'Landscaping & Design',
+    ac_repair: 'AC Repair & Service',
+    'ac-repair': 'AC Repair & Service',
+    heating: 'Heating & Furnace',
+    installation: 'New System Installation',
+    maintenance: 'Maintenance & Tune-Up',
+    ductwork: 'Ductwork',
+    ventilation: 'Ventilation',
+    multiple: 'Multiple Services',
     other: 'Other Services',
 };
 
@@ -215,7 +215,7 @@ function normalizeName(value?: string | null): string {
 
 function getServiceTypeLabel(value?: string | null): string {
     if (!value) {
-        return 'Landscaping Service';
+        return 'HVAC Service';
     }
     const normalized = value.trim().toLowerCase();
     return SERVICE_TYPE_LABELS[normalized] || formatTitle(normalized);
