@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { api } from '@/lib/api'
 
 const SERVICES = [
-    'Lawn Care & Maintenance',
-    'Landscaping & Design',
-    'Seasonal Cleanups',
-    'Pressure Washing & Soft Washing',
-    'Snow & Ice Management',
-    'Irrigation',
+    'Rooftop Unit (RTU) Repair & Service',
+    'New System / RTU Replacement',
+    'Preventive Maintenance Agreement',
+    'Ductwork',
+    'Ventilation & Exhaust',
+    'Heating & Furnace',
     'Other / Not Sure',
 ]
 
@@ -152,7 +152,7 @@ export default function CommercialQuotePage() {
                                     Check Your Service Area
                                 </h2>
                                 <p className="text-gray-600 mb-6 text-sm">
-                                    We serve commercial properties in Arkansas and Oklahoma. Enter your zip code to confirm coverage.
+                                    We serve commercial properties within about 50 miles of El Dorado, Arkansas. Enter your zip code to confirm coverage.
                                 </p>
                                 <form onSubmit={handleZipSubmit} className="space-y-4">
                                     <div>

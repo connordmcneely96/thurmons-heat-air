@@ -339,7 +339,7 @@ export default function JobApplicationForm() {
 
                     <div>
                         <label htmlFor="yearsExperience" className="block text-sm font-medium text-gray-700 mb-1">
-                            Years Experience in Landscaping <span className="text-red-500">*</span>
+                            Years of HVAC Experience <span className="text-red-500">*</span>
                         </label>
                         <input
                             type="number"

@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
                 <div className="container">
                     <div className="max-w-3xl mx-auto text-center text-white">
                         <h1 className="text-4xl md:text-5xl font-heading font-bold mb-4">Privacy Policy</h1>
-                        <p className="text-lg text-white/80">Last updated: January 1, 2025</p>
+                        <p className="text-lg text-white/80">Last updated: December 13, 2026</p>
                     </div>
                 </div>
             </section>
@@ -38,14 +38,14 @@ export default function PrivacyPolicyPage() {
                             <li>Apply for a job with us</li>
                             <li>Sign up for our newsletter</li>
                         </ul>
-                        <p>This information may include your name, email address, phone number, service address, and any details you share about your landscaping needs.</p>
+                        <p>This information may include your name, email address, phone number, service address, and any details you share about your heating and cooling needs. If you sign a Service Efficiency Agreement online, we also keep your signature, the date and time you signed, and your IP address as a record of the agreement.</p>
                         <p>We also automatically collect certain technical data when you visit our site, including your IP address, browser type, pages visited, and the time and date of your visit. This data is collected through standard server logs and analytics tools.</p>
 
                         <h2 className="text-2xl font-heading font-bold text-gray-900 mt-10 mb-4">2. How We Use Your Information</h2>
                         <p>We use the information we collect to:</p>
                         <ul className="space-y-2 my-4">
                             <li>Respond to your quote requests and service inquiries</li>
-                            <li>Schedule and manage landscaping services</li>
+                            <li>Schedule and manage heating and air conditioning services</li>
                             <li>Send invoices and process payments</li>
                             <li>Communicate with you about your account or services</li>
                             <li>Improve our website and customer experience</li>
@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
                         <h2 className="text-2xl font-heading font-bold text-gray-900 mt-10 mb-4">3. Sharing Your Information</h2>
                         <p>We may share your information with trusted third parties who help us operate our business, including:</p>
                         <ul className="space-y-2 my-4">
-                            <li><strong>Payment processors</strong> (Stripe) to securely handle billing</li>
+                            <li><strong>Payment processors</strong> (Square) to securely handle online payments</li>
                             <li><strong>Email service providers</strong> to send you receipts and communications</li>
                             <li><strong>Cloud storage providers</strong> to store project files and photos</li>
                         </ul>
@@ -69,7 +69,7 @@ export default function PrivacyPolicyPage() {
                         <p>You can control cookies through your browser settings. Disabling cookies may affect some features of our website, such as the customer portal login.</p>
 
                         <h2 className="text-2xl font-heading font-bold text-gray-900 mt-10 mb-4">5. Data Security</h2>
-                        <p>We take the security of your information seriously. We use industry-standard encryption (SSL/TLS) to protect data transmitted to and from our website. Payment information is handled entirely by Stripe and is never stored on our servers.</p>
+                        <p>We take the security of your information seriously. We use industry-standard encryption (SSL/TLS) to protect data transmitted to and from our website. Card payments are handled entirely by Square on its secure checkout page, and card numbers are never stored on our servers. Financing applications are submitted directly to Synchrony on its own website and are subject to Synchrony&apos;s privacy policy.</p>
                         <p>While we take reasonable steps to protect your information, no method of transmission over the internet is 100% secure. We encourage you to use strong, unique passwords for your customer portal account.</p>
 
                         <h2 className="text-2xl font-heading font-bold text-gray-900 mt-10 mb-4">6. Your Rights</h2>

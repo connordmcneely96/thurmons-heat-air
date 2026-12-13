@@ -6,20 +6,19 @@ const SITE_BASE_URL = 'https://thurmonshvac.com';
 const PORTAL_INVOICES_URL = `${SITE_BASE_URL}/portal/invoices`;
 
 const SERVICE_TYPE_LABELS: Record<string, string> = {
-    lawn_care: 'Lawn Care & Maintenance',
-    'lawn-care': 'Lawn Care & Maintenance',
-    flower_beds: 'Flower Bed Installation',
-    'flower-beds': 'Flower Bed Installation',
-    seasonal_cleanup: 'Seasonal Cleanup',
-    'seasonal-cleanup': 'Seasonal Cleanup',
-    pressure_washing: 'Pressure Washing',
-    'pressure-washing': 'Pressure Washing',
-    landscaping: 'Landscaping & Design',
+    ac_repair: 'AC Repair & Service',
+    'ac-repair': 'AC Repair & Service',
+    heating: 'Heating & Furnace',
+    installation: 'New System Installation',
+    maintenance: 'Maintenance & Tune-Up',
+    ductwork: 'Ductwork',
+    ventilation: 'Ventilation',
+    multiple: 'Multiple Services',
     other: 'Other Services',
 };
 
 function getServiceLabel(serviceType: string | null): string {
-    if (!serviceType) return 'Landscaping Service';
+    if (!serviceType) return 'HVAC Service';
     return SERVICE_TYPE_LABELS[serviceType.trim().toLowerCase()] || serviceType;
 }
 

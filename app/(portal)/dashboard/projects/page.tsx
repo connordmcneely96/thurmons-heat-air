@@ -77,7 +77,7 @@ export default function ProjectsPage() {
                     Your Projects
                 </h1>
                 <p className="text-gray-600">
-                    Track and manage all your landscaping projects.
+                    Track and manage all your HVAC projects.
                 </p>
             </div>
 

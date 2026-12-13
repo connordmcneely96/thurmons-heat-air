@@ -82,7 +82,7 @@ export default function DashboardPage() {
                     Welcome back, {user?.name?.split(' ')[0]}!
                 </h1>
                 <p className="text-gray-600">
-                    Here&apos;s an overview of your landscaping projects and account.
+                    Here&apos;s an overview of your projects and account.
                 </p>
             </div>
 

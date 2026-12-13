@@ -35,15 +35,14 @@ const MAX_LIMIT = 100;
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 const SERVICE_NAME_DISPLAY: Record<string, string> = {
-    lawn_care: 'Lawn Care & Maintenance',
-    'lawn-care': 'Lawn Care & Maintenance',
-    flower_beds: 'Flower Bed Installation',
-    'flower-beds': 'Flower Bed Installation',
-    seasonal_cleanup: 'Seasonal Cleanup',
-    'seasonal-cleanup': 'Seasonal Cleanup',
-    pressure_washing: 'Pressure Washing',
-    'pressure-washing': 'Pressure Washing',
-    landscaping: 'Landscaping & Design',
+    ac_repair: 'AC Repair & Service',
+    'ac-repair': 'AC Repair & Service',
+    heating: 'Heating & Furnace',
+    installation: 'New System Installation',
+    maintenance: 'Maintenance & Tune-Up',
+    ductwork: 'Ductwork',
+    ventilation: 'Ventilation',
+    multiple: 'Multiple Services',
     other: 'Other Services',
 };
 

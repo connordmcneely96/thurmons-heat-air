@@ -111,7 +111,7 @@ async function sendBalanceDueReminders(env: Env): Promise<{ sent: number; errors
                 subject: '⏰ Payment Reminder – Balance Due in 2 Days',
                 html: buildReminderEmail({
                     customerName: row.customer_name || 'Customer',
-                    serviceType: row.service_type || 'Landscaping Service',
+                    serviceType: row.service_type || 'HVAC Service',
                     amount: Number(row.invoice_amount),
                     dueDate: row.due_date,
                 }),
