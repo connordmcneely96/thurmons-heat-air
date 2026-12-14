@@ -4,6 +4,7 @@ type InvoiceRow = {
     id: number;
     project_id: number;
     amount: number;
+    amount_paid: number | null;
     invoice_type: string;
     status: string;
     paid_at: string | null;
@@ -85,6 +86,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
                 i.id,
                 i.project_id,
                 i.amount,
+                i.amount_paid,
                 i.invoice_type,
                 i.status,
                 i.paid_at,
@@ -94,13 +96,16 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             FROM invoices i
             JOIN projects p ON i.project_id = p.id
             WHERE i.customer_id = ?
-              AND i.status = 'pending'
+              AND i.status IN ('pending', 'sent', 'overdue')
+              AND i.amount - COALESCE(i.amount_paid, 0) > 0.005
             ORDER BY i.created_at DESC
         `).bind(customer.id).all<InvoiceRow>();
 
         const invoices = (invoiceResults.results || []).map((row) => ({
             id: row.id,
-            amount: Number(row.amount),
+            amount: Math.round((Number(row.amount) - Number(row.amount_paid || 0)) * 100) / 100,
+            invoiceTotal: Number(row.amount),
+            amountPaid: Number(row.amount_paid || 0),
             invoiceType: row.invoice_type,
             invoiceTypeDisplay: INVOICE_TYPE_DISPLAY[row.invoice_type] || toTitleCase(row.invoice_type),
             status: row.status,

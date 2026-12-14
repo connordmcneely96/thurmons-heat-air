@@ -7,6 +7,7 @@ type InvoiceRow = {
     id: number;
     project_id: number;
     amount: number;
+    amount_paid: number | null;
     invoice_type: string;
     status: string;
     paid_at: string | null;
@@ -168,6 +169,7 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         i.id,
         i.project_id,
         i.amount,
+        i.amount_paid,
         i.invoice_type,
         i.status,
         i.paid_at,
@@ -187,9 +189,12 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         AND (? IS NULL OR i.status = ?)
       ORDER BY 
         CASE i.status
+          WHEN 'overdue' THEN 1
           WHEN 'pending' THEN 1
+          WHEN 'sent' THEN 1
           WHEN 'paid' THEN 2
           WHEN 'cancelled' THEN 3
+          ELSE 4
         END,
         i.created_at DESC
       LIMIT ? OFFSET ?
@@ -222,8 +227,8 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
         const summaryResult = await env.DB.prepare(
             `
       SELECT
-        COALESCE(SUM(CASE WHEN status = 'pending' THEN amount ELSE 0 END), 0) as totalPending,
-        COALESCE(SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END), 0) as totalPaid
+        COALESCE(SUM(CASE WHEN status IN ('pending', 'sent', 'overdue') THEN amount - COALESCE(amount_paid, 0) ELSE 0 END), 0) as totalPending,
+        COALESCE(SUM(CASE WHEN status = 'paid' THEN amount ELSE COALESCE(amount_paid, 0) END), 0) as totalPaid
       FROM invoices
       WHERE (
             customer_id = ?
@@ -245,18 +250,22 @@ export const onRequestGet: PagesFunction<Env> = async (context) => {
             const scheduledDateFormatted = formatDate(row.scheduled_date) || row.scheduled_date;
             const dueDate = calculateDueDate(invoiceType, row.created_at, row.scheduled_date);
             const serviceType = row.service_type || null;
-            const canPay = status === 'pending';
+            const amountPaid = Number(row.amount_paid || 0);
+            const balance = Math.round((Number(row.amount) - amountPaid) * 100) / 100;
+            const canPay = ['pending', 'sent', 'overdue'].includes(status) && balance > 0.005;
 
             const invoice: Record<string, unknown> = {
                 id: row.id,
                 projectId: row.project_id,
                 project_id: row.project_id,
                 amount: Number(row.amount),
+                amountPaid,
+                balance,
                 invoiceType,
                 invoice_type: invoiceType,
                 invoiceTypeDisplay: INVOICE_TYPE_DISPLAY[invoiceType] || toTitleCase(invoiceType),
                 status,
-                statusDisplay: STATUS_DISPLAY[status] || toTitleCase(status),
+                statusDisplay: amountPaid > 0.005 && canPay ? 'Partially Paid' : (STATUS_DISPLAY[status] || toTitleCase(status)),
                 paidAt: row.paid_at || null,
                 paid_at: row.paid_at || null,
                 createdAt: createdAtFormatted,
