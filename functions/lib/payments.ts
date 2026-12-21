@@ -77,7 +77,7 @@ const INVOICE_TYPE_LABELS: Record<string, string> = {
     additional: 'Additional charge',
 };
 
-const SERVICE_LABELS: Record<string, string> = {
+export const SERVICE_LABELS: Record<string, string> = {
     ac_repair: 'AC Repair & Service',
     'ac-repair': 'AC Repair & Service',
     heating: 'Heating & Furnace',
@@ -89,15 +89,15 @@ const SERVICE_LABELS: Record<string, string> = {
     other: 'Other Services',
 };
 
-const money = (n: number) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
-const esc = (v: unknown) =>
+export const money = (n: number) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+export const esc = (v: unknown) =>
     String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function row(label: string, value: string) {
+export function row(label: string, value: string) {
     return `<tr><td style="padding:8px 12px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:600;width:40%">${esc(label)}</td><td style="padding:8px 12px;border:1px solid #e5e7eb">${value ? esc(value) : '-'}</td></tr>`;
 }
 
-function wrap(heading: string, inner: string) {
+export function wrap(heading: string, inner: string) {
     return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827">
         <div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden">
             <div style="background:#1E50C8;color:#ffffff;padding:20px 24px"><h1 style="margin:0;font-size:20px">Thurmon's Heat &amp; Air</h1><p style="margin:4px 0 0;opacity:.85">${esc(heading)}</p></div>
@@ -116,7 +116,7 @@ async function sendPaymentEmails(
 ): Promise<void> {
     const d = await env.DB.prepare(
         `SELECT ip.amount AS payment_amount,
-                i.amount AS invoice_amount, i.invoice_type, i.project_id,
+                i.amount AS invoice_amount, i.invoice_type, i.project_id, i.reference_number,
                 c.name AS customer_name, c.email AS customer_email, c.phone AS customer_phone,
                 c.address, c.city, c.state, c.zip_code,
                 p.service_type
@@ -126,7 +126,7 @@ async function sendPaymentEmails(
          LEFT JOIN projects p ON p.id = i.project_id
          WHERE ip.id = ?`
     ).bind(ledgerId).first<{
-        payment_amount: number; invoice_amount: number; invoice_type: string; project_id: number;
+        payment_amount: number; invoice_amount: number; invoice_type: string; project_id: number; reference_number: string | null;
         customer_name: string | null; customer_email: string | null; customer_phone: string | null;
         address: string | null; city: string | null; state: string | null; zip_code: string | null;
         service_type: string | null;
@@ -149,7 +149,8 @@ async function sendPaymentEmails(
         ${row('Email', d.customer_email || '')}
         ${row('Phone', d.customer_phone || '')}
         ${row('Address', address)}
-        ${row('Invoice #', String(invoiceId))}
+        ${row('QuickBooks invoice #', d.reference_number || '')}
+        ${row('Website invoice #', String(invoiceId))}
         ${row('Project #', String(d.project_id))}
         ${row('Service', `${service} (${typeLabel})`)}
         ${row('Amount paid now', money(amount))}
@@ -167,7 +168,7 @@ async function sendPaymentEmails(
 
     const owner = await sendEmail(env, {
         to: ownerTo,
-        subject: `${isTest ? '[TEST] ' : ''}Online payment received: ${money(amount)} from ${customer} (Invoice #${invoiceId})`,
+        subject: `${isTest ? '[TEST] ' : ''}Online payment received: ${money(amount)} from ${customer} (${d.reference_number ? `QB #${d.reference_number}` : `Invoice #${invoiceId}`})`,
         replyTo: d.customer_email || undefined,
         html: wrap('Online payment received', `${testNote}<p style="margin-top:0">A customer paid online. Details for posting the payment to their account:</p>${officeTable}<p style="font-size:13px;color:#6b7280">The same payment appears in Square Dashboard &rarr; Transactions under &quot;Invoice #${invoiceId}&quot;. Square deposits it to the bank with your normal transfers.</p>`),
     });
@@ -175,7 +176,7 @@ async function sendPaymentEmails(
 
     if (d.customer_email && !isTest) {
         const receiptTable = `<table style="border-collapse:collapse;width:100%;font-size:14px;margin:16px 0">
-            ${row('Invoice #', String(invoiceId))}
+            ${row('Invoice #', d.reference_number || String(invoiceId))}
             ${row('Service', service)}
             ${row('Amount paid', money(amount))}
             ${row('Remaining balance', money(remaining))}

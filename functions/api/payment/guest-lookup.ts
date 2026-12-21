@@ -5,6 +5,7 @@ type InvoiceRow = {
     project_id: number;
     amount: number;
     amount_paid: number | null;
+    reference_number: string | null;
     invoice_type: string;
     status: string;
     paid_at: string | null;
@@ -53,11 +54,14 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     const { request, env } = context;
 
     try {
-        const body = await request.json<{ email: string }>();
+        const body = await request.json<{ email?: string; invoiceNumber?: string | number }>();
         const email = body.email?.trim().toLowerCase();
+        // Invoice # from their invoice: the QuickBooks number or the website invoice number.
+        const invoiceNumber = String(body.invoiceNumber ?? '').trim().replace(/^#/, '').slice(0, 40);
 
-        if (!email) {
-            return new Response(JSON.stringify({ success: false, error: 'Email is required' }), {
+        // Both are required so an email address alone never reveals someone's invoices.
+        if (!email || !invoiceNumber) {
+            return new Response(JSON.stringify({ success: false, error: 'Email and invoice number are required' }), {
                 status: 400,
                 headers: { 'Content-Type': 'application/json' },
             });
@@ -73,7 +77,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             return new Response(JSON.stringify({
                 success: true,
                 invoices: [],
-                message: 'No pending invoices found for this email address.',
+                message: 'No unpaid invoice found for that email and invoice number.',
             }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json' },
@@ -87,6 +91,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
                 i.project_id,
                 i.amount,
                 i.amount_paid,
+                i.reference_number,
                 i.invoice_type,
                 i.status,
                 i.paid_at,
@@ -96,13 +101,15 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
             FROM invoices i
             JOIN projects p ON i.project_id = p.id
             WHERE i.customer_id = ?
+              AND (i.reference_number = ? OR CAST(i.id AS TEXT) = ?)
               AND i.status IN ('pending', 'sent', 'overdue')
               AND i.amount - COALESCE(i.amount_paid, 0) > 0.005
             ORDER BY i.created_at DESC
-        `).bind(customer.id).all<InvoiceRow>();
+        `).bind(customer.id, invoiceNumber, invoiceNumber).all<InvoiceRow>();
 
         const invoices = (invoiceResults.results || []).map((row) => ({
             id: row.id,
+            referenceNumber: row.reference_number || null,
             amount: Math.round((Number(row.amount) - Number(row.amount_paid || 0)) * 100) / 100,
             invoiceTotal: Number(row.amount),
             amountPaid: Number(row.amount_paid || 0),
@@ -118,7 +125,8 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
 
         return new Response(JSON.stringify({
             success: true,
-            customerName: customer.name,
+            // Only confirm the name when the email + invoice # actually matched.
+            customerName: invoices.length ? customer.name : undefined,
             invoices,
         }), {
             status: 200,

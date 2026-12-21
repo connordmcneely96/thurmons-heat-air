@@ -7,6 +7,7 @@ import { CreditCard, FileText, Search, AlertCircle, CheckCircle, ArrowRight } fr
 
 type Invoice = {
     id: number
+    referenceNumber?: string | null
     amount: number
     invoiceType: string
     invoiceTypeDisplay: string
@@ -36,6 +37,7 @@ function GuestPaymentContent() {
     const invoiceParam = useMemo(() => searchParams.get('invoice') || '', [searchParams])
 
     const [email, setEmail] = useState(initialEmail)
+    const [invoiceNumber, setInvoiceNumber] = useState(invoiceParam)
     const [invoices, setInvoices] = useState<Invoice[]>([])
     const [customerName, setCustomerName] = useState('')
     const [looked, setLooked] = useState(false)
@@ -47,11 +49,11 @@ function GuestPaymentContent() {
         setEmail(initialEmail)
     }, [initialEmail])
 
-    async function lookupInvoices(lookupEmail: string) {
+    async function lookupInvoices(lookupEmail: string, lookupNumber: string) {
         const res = await fetch('/api/payment/guest-lookup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: lookupEmail.trim() }),
+            body: JSON.stringify({ email: lookupEmail.trim(), invoiceNumber: lookupNumber.trim() }),
         })
         return await res.json() as GuestLookupResponse
     }
@@ -85,7 +87,7 @@ function GuestPaymentContent() {
                     return
                 }
 
-                const lookupData = await lookupInvoices(email)
+                const lookupData = await lookupInvoices(email, invoiceParam)
                 if (!isMounted) return
 
                 if (lookupData.success) {
@@ -120,7 +122,7 @@ function GuestPaymentContent() {
         setLooked(false)
 
         try {
-            const data = await lookupInvoices(email)
+            const data = await lookupInvoices(email, invoiceNumber)
             if (data.success) {
                 setInvoices(data.invoices || [])
                 setCustomerName(data.customerName || '')
@@ -158,7 +160,7 @@ function GuestPaymentContent() {
             <section className="relative bg-forest-green py-16">
                 <div className="container">
                     <div className="max-w-3xl mx-auto text-center text-white">
-                        <h1 className="text-h1 font-heading font-bold mb-4">Make a Payment</h1>
+                        <h1 className="text-h1 font-heading font-bold mb-4 text-white">Make a Payment</h1>
                         <p className="text-xl">Pay your invoice quickly and securely — no account login required.</p>
                     </div>
                 </div>
@@ -172,22 +174,32 @@ function GuestPaymentContent() {
                                 <Search className="h-6 w-6 text-hopeful-teal mr-3" />
                                 <h2 className="text-xl font-heading font-bold text-gray-900">Find Your Invoice</h2>
                             </div>
-                            <p className="text-gray-600 mb-6">Enter the email address associated with your account to view and pay pending invoices.</p>
+                            <p className="text-gray-600 mb-6">Enter your email and the invoice number from your invoice. Have a pay link from your email? Just click it instead.</p>
                             <form onSubmit={handleLookup} className="flex flex-col sm:flex-row gap-3">
                                 <input
                                     type="email"
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="Enter your email address"
-                                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-hopeful-teal focus:border-hopeful-teal outline-none text-gray-900"
+                                    placeholder="Email address"
+                                    aria-label="Email address"
+                                    className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-hopeful-teal focus:border-hopeful-teal outline-none text-gray-900"
+                                />
+                                <input
+                                    type="text"
+                                    required
+                                    value={invoiceNumber}
+                                    onChange={(e) => setInvoiceNumber(e.target.value)}
+                                    placeholder="Invoice #"
+                                    aria-label="Invoice number"
+                                    className="sm:w-32 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-hopeful-teal focus:border-hopeful-teal outline-none text-gray-900"
                                 />
                                 <button
                                     type="submit"
                                     disabled={loading}
                                     className="px-6 py-3 bg-hopeful-teal text-white font-semibold rounded-lg hover:bg-hopeful-teal/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                                 >
-                                    {loading ? 'Searching...' : 'Look Up Invoices'}
+                                    {loading ? 'Searching...' : 'Find Invoice'}
                                 </button>
                             </form>
                         </div>
@@ -212,8 +224,8 @@ function GuestPaymentContent() {
                                 {invoices.length === 0 ? (
                                     <div className="p-8 text-center">
                                         <CheckCircle className="h-12 w-12 text-forest-green mx-auto mb-4" />
-                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">All Caught Up!</h3>
-                                        <p className="text-gray-600">No pending invoices found for this email address. If you believe this is an error, please contact us.</p>
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">No Unpaid Invoice Found</h3>
+                                        <p className="text-gray-600">We couldn&apos;t find an unpaid invoice with that email and invoice number. Double-check both, or call us at 870-866-5101.</p>
                                     </div>
                                 ) : (
                                     <ul className="divide-y divide-gray-200">
@@ -222,7 +234,7 @@ function GuestPaymentContent() {
                                                 <div className="flex items-center justify-between mb-2">
                                                     <div className="flex items-center">
                                                         <FileText className="h-5 w-5 text-gray-400 mr-2" />
-                                                        <span className="text-sm font-medium text-gray-900">Invoice #{invoice.id}</span>
+                                                        <span className="text-sm font-medium text-gray-900">Invoice #{invoice.referenceNumber || invoice.id}</span>
                                                     </div>
                                                     <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-800">{invoice.statusDisplay}</span>
                                                 </div>
