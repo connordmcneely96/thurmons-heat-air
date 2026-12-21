@@ -65,7 +65,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
         ).bind(email).first<{ id: number }>();
 
         if (!customer) {
-            return json({ success: false, error: 'No account found for this email' }, 404);
+            return json({ success: false, error: 'Invoice not found' }, 404);
         }
 
         // Get invoice and verify it belongs to this customer
